@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./api
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: postgres://app:app@db:5432/monitoring
+      REDIS_ADDR: redis:6379
+    depends_on:
+      - db
+      - redis
+
+  worker:
+    build: ./worker
+    environment:
+      DB_URL: postgres://app:app@db:5432/monitoring
+      REDIS_ADDR: redis:6379
+      TELEGRAM_TOKEN: your_token
+      TELEGRAM_CHAT_ID: your_chat_id
+    depends_on:
+      - db
+      - redis
+
+  agent:
+    build: ./agent
+    environment:
+      SERVER_ID: server-1
+      API_URL: http://api:8080
+    depends_on:
+      - api
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: monitoring
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  redis:
+    image: redis:7
