@@ -9,10 +9,30 @@ A lightweight distributed system monitoring solution built with Go. This project
 This project follows a microservices-based architecture:
 
 ```
-[Agent] ---> [API] ---> [Database]
-               |
-               v
-            [Worker]
+                +----------------------+
+                |   Web Dashboard UI   |
+                +----------+-----------+
+                           |
+                    REST / GraphQL API
+                           |
+        +------------------+------------------+
+        |                                     |
++-------v--------+                   +--------v--------+
+|   API Server   |                   |  Alert Engine   |
+|   (Go)         |                   |  (Go Worker)    |
++-------+--------+                   +--------+--------+
+        |                                     |
+        |                                     |
++-------v--------+                   +--------v--------+
+|   PostgreSQL   |                   |   Redis Queue   |
++----------------+                   +-----------------+
+
+        ^
+        |
++-------+--------+
+| Agent (Go)     |
+| Runs on nodes  |
++----------------+
 ```
 
 ### 🔹 Components
